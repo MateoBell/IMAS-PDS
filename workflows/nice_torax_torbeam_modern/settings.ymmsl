@@ -16,14 +16,14 @@ resources:
 settings:
   # Pulse design and machine description via Waveform-Editor
   waveform_editor.waveforms: ${PDS_REPO}/workflows/nice_torax_torbeam_modern/waveforms.yaml
-  source.source_uri: "imas:hdf5?path=${SCENARIOS_REPO}/${SHOT}/data/in"
+  source.source_uri: "imas:hdf5?path=${CASE_DIR}/input_data"
   source.iterative: False
   source.t_min: 3.0
 
   # Solvers
   equilibrium.nice.xml_path: ${PDS_REPO}/workflows/nice_torax_torbeam_modern/config_nice.xml
   equilibrium.recorder_equilibrium.config: ${PDS_REPO}/visualization/nice_inv.py
-  equilibrium.recorder_equilibrium.md: "wall=imas:hdf5?path=${SCENARIOS_REPO}/${SHOT}/data/in_md pf_active=imas:hdf5?path=${SCENARIOS_REPO}/${SHOT}/data/in_md"
+  equilibrium.recorder_equilibrium.md: "wall=imas:hdf5?path=${CASE_DIR}/input_data pf_active=imas:hdf5?path=${CASE_DIR}/input_data"
 
   torax.python_config_module: ${PDS_REPO}/workflows/nice_torax_torbeam_modern/config_torax.py
   torax.t_initial: 3.2175978120551245

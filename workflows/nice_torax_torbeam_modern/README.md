@@ -76,9 +76,14 @@ bin/pds-create-case nice_torax_torbeam_modern 105099    # -> cases/nice_torax_to
 All configuration files (`config_nice.xml`, `config_torax.py`, `input_torbeam.xml`, `input_hcd2core_sources.xml`, `ec_waveforms.yaml`) are localized and frozen into `cases/<case_name>/config/`.
 
 ### 2. Submit to Slurm
+Submit the materialized case to the cluster queue. For multi-slice coupled simulations (such as `105073`, `105106`, or full shots with >60 equilibrium slices and coupled ray tracing), always increase the allowed batch walltime to **3 hours** and select the standard production partitions (`sun,vega,sirius`) to avoid hitting the 1-hour debug partition limit:
+
 ```bash
-sbatch bin/pds-run-case.sbatch cases/nice_torax_torbeam_modern_105099
+sbatch --time=03:00:00 -p sun,vega,sirius bin/pds-run-case.sbatch cases/nice_torax_torbeam_modern_105073
 ```
+
+> [!TIP]
+> The default `#SBATCH --time=00:59:00` in `bin/pds-run-case.sbatch` routes jobs to debug partitions (`sun_debug`, `vega_debug`, `sirius_debug`) which enforce a strict 1-hour limit. Overriding `--time=03:00:00` routes to standard queues and provides ample headroom for inverse equilibrium reconstruction and coupled transport iterations.
 
 ### 3. Verify Output Against Baseline
 Once the simulation completes, compare the generated profiles and equilibrium against baseline results:

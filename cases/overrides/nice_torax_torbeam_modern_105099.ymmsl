@@ -6,3 +6,4 @@ settings:
   torax.communication_interval: 1.0
   torax.fixed_dt: 1.0
   torax.output_all_timeslices: true
+  hcd_workflow.waveforms: ${PDS_REPO}/cases/overrides/nice_torax_torbeam_105099_ec_waveforms.yaml

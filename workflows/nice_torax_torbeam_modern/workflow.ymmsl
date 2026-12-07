@@ -38,7 +38,7 @@ models:
       recorder_equilibrium:
         description: distill recorder (NICE inverse outputs)
         implementation: recorder_component
-        ports: {s: [equilibrium_in, pf_active_in]}
+        ports: {f_init: [equilibrium_in, pf_active_in]}
     conduits:
       equilibrium_in: load_balancer.equilibrium_in
       wall_in: load_balancer.wall_in
