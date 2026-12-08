@@ -232,9 +232,8 @@ programs:
       #!/bin/bash
       PDS_REPO="${PDS_REPO:-${SLURM_SUBMIT_DIR:-$PWD}}"
       export PDS_REPO
-      source /etc/profile.d/modules.sh
-      module use /work/projects/pds/modules/all
-      module load TORAX-MUSCLE3/PDS-1.2.0-intel-2025b
+      unset PYTHONPATH
+      source "$PDS_REPO/local_installs/TORAX-MUSCLE3/venv/bin/activate"
       export IMAS_VERSION="4.0.0"
       export JAX_COMPILATION_CACHE_DIR="$PDS_REPO/tmp/jax_cache"
       export JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=0
@@ -282,10 +281,21 @@ programs:
       export PDS_REPO
       source /etc/profile.d/modules.sh
       module use /work/projects/pds/modules/all
+      module use /work/projects/pds/stack/modules/all
       module load PDS
-      module load IMAS-Fortran/5.6.0-intel-2025b-DD-4.1.1
-      module load INTERPOS/9.2.3-iimkl-2025b
-      HCD2CORE_EXE="/home/ITER/schneim/public/PYTHON_ACTORS/hcd2core_sources/hcd2core_sources_m3.exe"
+      if [[ -z "${HCD2CORE_EXE:-}" ]]; then
+          if module load HCD2CORE_SOURCES/2026.10.27-intel-2025b-DD-4.1.1 2>/dev/null \
+             && [[ -x "${EBROOTHCD2CORE_SOURCES:-}/bin/hcd2core_sources_m3.exe" ]]; then
+              HCD2CORE_EXE="$EBROOTHCD2CORE_SOURCES/bin/hcd2core_sources_m3.exe"
+          else
+              module load IMAS-Fortran/5.6.0-intel-2025b-DD-4.1.1
+              module load INTERPOS/9.2.3-iimkl-2025b
+              HCD2CORE_EXE="$PDS_REPO/workflows/nice_torax_torbeam/bin/hcd2core_sources_m3.exe"
+          fi
+      else
+          module load IMAS-Fortran/5.6.0-intel-2025b-DD-4.1.1
+          module load INTERPOS/9.2.3-iimkl-2025b
+      fi
       if ! taskset -V >/dev/null 2>&1 ; then
           exec stdbuf -oL -eL "$HCD2CORE_EXE" "$@"
       else

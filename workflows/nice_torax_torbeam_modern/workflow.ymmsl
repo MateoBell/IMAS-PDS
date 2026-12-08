@@ -108,6 +108,7 @@ models:
           o_f:
           - equilibrium_out_f
           - core_profiles_out_f
+          - core_sources_out_f
 
       hcd_workflow:
         description: HCD workflow coordinator
@@ -176,6 +177,7 @@ models:
           f_init:
           - equilibrium_in
           - core_profiles_in
+          - core_sources_in
 
       sink_hcd:
         description: Sink for HCD wave and source outputs
@@ -221,6 +223,7 @@ models:
 
       torax.equilibrium_out_f: sink_torax.equilibrium_in
       torax.core_profiles_out_f: sink_torax.core_profiles_in
+      torax.core_sources_out_f: sink_torax.core_sources_in
 
       torax.equilibrium_out_i:
       - hcd_workflow.equilibrium_f_init
