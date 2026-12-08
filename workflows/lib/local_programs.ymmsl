@@ -254,6 +254,7 @@ programs:
       module load Waveform-Cooker
       export PYTHONPATH=$PDS_REPO/workflows/nice_torax_torbeam/src:$PYTHONPATH
       export IMAS_VERSION=4.1.0
+      export IMAS_AL_DISABLE_VALIDATE=1
       exec python -u $PDS_REPO/workflows/nice_torax_torbeam/src/run_torbeam "$@"
 
   torbeam:

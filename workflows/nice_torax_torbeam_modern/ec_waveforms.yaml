@@ -20,8 +20,8 @@ ids: ec_launchers
  
 database:
    shot: 120000
-   run: 1206
-   user: schneim
+   run: 1400
+   user: public
    db: ITER_MD
    ddv: 4
  
