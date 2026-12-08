@@ -14,10 +14,10 @@ import logging
 
 import imas
 import numpy as np
-from torax._src import constants
 import torax_muscle3.torax_actor as ta
+from torax._src import constants
 
-logger = logging.getLogger()
+logger = logging.getLogger(__name__)
 
 orig_receive_ids_data = ta.ToraxMuscleRunner.receive_ids_data
 orig_get_equilibrium_ids = ta.ToraxMuscleRunner.get_equilibrium_ids
@@ -52,16 +52,19 @@ def patched_receive_core_profiles(self, port_name: str) -> None:
             try:
                 cfg_path = getattr(self.settings, "python_config_module", None)
                 if cfg_path:
-                    spec = importlib.util.spec_from_file_location("torax_user_cfg", cfg_path)
-                    mod = importlib.util.module_from_spec(spec)
-                    spec.loader.exec_module(mod)
-                    if hasattr(mod, "imas_uri"):
-                        with ta.DBEntry(mod.imas_uri, "r") as db:
-                            cp_for_ions = db.get("core_profiles")
-                            has_ions = (
-                                len(cp_for_ions.profiles_1d) > 0
-                                and len(cp_for_ions.profiles_1d[0].ion) > 0
-                            )
+                    spec = importlib.util.spec_from_file_location(
+                        "torax_user_cfg", cfg_path
+                    )
+                    if spec and spec.loader:
+                        mod = importlib.util.module_from_spec(spec)
+                        spec.loader.exec_module(mod)
+                        if hasattr(mod, "imas_uri"):
+                            with ta.DBEntry(mod.imas_uri, "r") as db:
+                                cp_for_ions = db.get("core_profiles")
+                                has_ions = (
+                                    len(cp_for_ions.profiles_1d) > 0
+                                    and len(cp_for_ions.profiles_1d[0].ion) > 0
+                                )
             except Exception as e:
                 logger.warning("Fallback load of core_profiles for ions failed: %s", e)
 
@@ -82,10 +85,7 @@ def patched_receive_core_profiles(self, port_name: str) -> None:
                     cleaned_name = raw_name.split()[0] if raw_name else ""
                     if len(cleaned_name) > 2:
                         cleaned_name = cleaned_name[:2]
-                    if cleaned_name in valid_symbols:
-                        ion.name = cleaned_name
-                    else:
-                        ion.name = ""
+                    ion.name = cleaned_name if cleaned_name in valid_symbols else ""
                 cp_sliced.profiles_1d.append(s)
 
             if len(cp_sliced.profiles_1d) > 0:
@@ -100,7 +100,9 @@ def patched_receive_core_profiles(self, port_name: str) -> None:
                         "Updated plasma_composition from core_profiles IDS (t >= 3.0 s)"
                     )
                 except Exception as e:
-                    logger.warning("Failed to update plasma_composition from IMAS: %s", e)
+                    logger.warning(
+                        "Failed to update plasma_composition from IMAS: %s", e
+                    )
 
     if len(core_profiles_data.profiles_1d) == 1:
         core_profiles_data.profiles_1d[0].time = 0.0

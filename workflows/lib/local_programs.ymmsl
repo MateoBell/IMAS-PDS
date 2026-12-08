@@ -238,9 +238,9 @@ programs:
       export JAX_COMPILATION_CACHE_DIR="$PDS_REPO/tmp/jax_cache"
       export JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=0
       if ! taskset -V >/dev/null 2>&1 ; then
-          exec python -u "$PDS_REPO/workflows/nice_torax_torbeam/src/torax_actor_wrapper.py" "$@"
+          exec python -u "$PDS_REPO/workflows/nice_torax_torbeam_modern/src/torax_actor_wrapper.py" "$@"
       else
-          exec taskset $MUSCLE_BIND_MASK python -u "$PDS_REPO/workflows/nice_torax_torbeam/src/torax_actor_wrapper.py" "$@"
+          exec taskset $MUSCLE_BIND_MASK python -u "$PDS_REPO/workflows/nice_torax_torbeam_modern/src/torax_actor_wrapper.py" "$@"
       fi
 
   hcd_workflow:
@@ -252,10 +252,10 @@ programs:
       module use /work/projects/pds/modules/all
       module load PDS
       module load Waveform-Cooker
-      export PYTHONPATH=$PDS_REPO/workflows/nice_torax_torbeam/src:$PYTHONPATH
+      export PYTHONPATH=$PDS_REPO/workflows/nice_torax_torbeam_modern/src:$PYTHONPATH
       export IMAS_VERSION=4.1.0
       export IMAS_AL_DISABLE_VALIDATE=1
-      exec python -u $PDS_REPO/workflows/nice_torax_torbeam/src/run_torbeam "$@"
+      exec python -u $PDS_REPO/workflows/nice_torax_torbeam_modern/src/run_torbeam "$@"
 
   torbeam:
     script: |
@@ -264,11 +264,24 @@ programs:
       export PDS_REPO
       source /etc/profile.d/modules.sh
       module use /work/projects/pds/modules/all
+      module use /work/projects/pds/stack/modules/all
       module load PDS
-      module load IMAS-Fortran/5.6.0-intel-2025b-DD-4.1.1
-      module load INTERPOS/9.2.3-iimkl-2025b
-      export LD_LIBRARY_PATH="$PDS_REPO/workflows/nice_torax_torbeam/lib:/work/imas/opt/EasyBuild/software/IMAS-Fortran/5.5.0-intel-2023b-DD-4.1.0/lib:${LD_LIBRARY_PATH:-}"
-      TORBEAM_EXE="${TORBEAM_EXE:-$PDS_REPO/workflows/nice_torax_torbeam/bin/torbeam_m3.exe}"
+      if [[ -z "${TORBEAM_EXE:-}" ]]; then
+          if module load TORBEAM/2026.11.02-intel-2025b-DD-4.1.1 2>/dev/null \
+             && [[ -x "${EBROOTTORBEAM:-}/bin/torbeam_m3.exe" ]]; then
+              TORBEAM_EXE="$EBROOTTORBEAM/bin/torbeam_m3.exe"
+              export LD_LIBRARY_PATH="${EBROOTTORBEAM}/lib:${LD_LIBRARY_PATH:-}"
+          else
+              module load IMAS-Fortran/5.6.0-intel-2025b-DD-4.1.1
+              module load INTERPOS/9.2.3-iimkl-2025b
+              export LD_LIBRARY_PATH="$PDS_REPO/workflows/nice_torax_torbeam_modern/lib:${LD_LIBRARY_PATH:-}"
+              TORBEAM_EXE="$PDS_REPO/workflows/nice_torax_torbeam_modern/bin/torbeam_m3.exe"
+          fi
+      else
+          module load IMAS-Fortran/5.6.0-intel-2025b-DD-4.1.1
+          module load INTERPOS/9.2.3-iimkl-2025b
+          export LD_LIBRARY_PATH="$PDS_REPO/workflows/nice_torax_torbeam_modern/lib:${LD_LIBRARY_PATH:-}"
+      fi
       if ! taskset -V >/dev/null 2>&1 ; then
           exec stdbuf -oL -eL "$TORBEAM_EXE" "$@"
       else
@@ -291,7 +304,7 @@ programs:
           else
               module load IMAS-Fortran/5.6.0-intel-2025b-DD-4.1.1
               module load INTERPOS/9.2.3-iimkl-2025b
-              HCD2CORE_EXE="$PDS_REPO/workflows/nice_torax_torbeam/bin/hcd2core_sources_m3.exe"
+              HCD2CORE_EXE="$PDS_REPO/workflows/nice_torax_torbeam_modern/bin/hcd2core_sources_m3.exe"
           fi
       else
           module load IMAS-Fortran/5.6.0-intel-2025b-DD-4.1.1

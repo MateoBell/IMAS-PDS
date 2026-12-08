@@ -158,3 +158,8 @@ include = ["visualization/*.py"]
 [tool.ty.overrides.rules]
 missing-attribute = "ignore"
 
+[[tool.ty.overrides]]
+include = ["workflows/nice_torax_torbeam_modern/src/torax_actor_wrapper.py"]
+[tool.ty.overrides.rules]
+import-not-found = "ignore"
+

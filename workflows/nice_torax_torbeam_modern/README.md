@@ -16,47 +16,25 @@ Modern PDS coupled multi-physics MUSCLE3 workflow combining NICE inverse equilib
 
 ## Setup & Configuration for New Users
 
-### 1. Shared Library `libtorbeamIMAS.so`
+### 1. H&CD Actor Modules (`TORBEAM` and `HCD2CORE_SOURCES`)
 
-The TORBEAM executable dynamically links against `libtorbeamIMAS.so`. In PDS, this library is hosted in:
-```
-workflows/nice_torax_torbeam/lib/libtorbeamIMAS.so
-```
+By default, [workflows/lib/local_programs.ymmsl](../lib/local_programs.ymmsl) loads the PDS EasyBuild stack modules from `/work/projects/pds/stack/modules/all`:
 
-- **If you are a new user or rebuilding TORBEAM**:
-  Ensure that your compiled `libtorbeamIMAS.so` is placed into `workflows/nice_torax_torbeam/lib/`:
-  ```bash
-  mkdir -p workflows/nice_torax_torbeam/lib
-  cp /path/to/your/build/lib/libtorbeamIMAS.so workflows/nice_torax_torbeam/lib/libtorbeamIMAS.so
-  ```
+- `TORBEAM/2026.11.02-intel-2025b-DD-4.1.1` (`$EBROOTTORBEAM/bin/torbeam_m3.exe` and `$EBROOTTORBEAM/lib`)
+- `HCD2CORE_SOURCES/2026.10.27-intel-2025b-DD-4.1.1` (`$EBROOTHCD2CORE_SOURCES/bin/hcd2core_sources_m3.exe`)
 
-> [!NOTE]
-> `libtorbeamIMAS.so` depends on `libal-fortran-4.1.0.so`. The actor definition in `workflows/lib/local_programs.ymmsl` automatically includes `/work/imas/opt/EasyBuild/software/IMAS-Fortran/5.5.0-intel-2023b-DD-4.1.0/lib` in `LD_LIBRARY_PATH` so all symbols resolve cleanly at runtime.
+If those modules are unavailable, the actor scripts fall back to local binaries and shared libraries under `workflows/nice_torax_torbeam_modern/bin/` and `workflows/nice_torax_torbeam_modern/lib/` (loading `IMAS-Fortran/5.6.0-intel-2025b-DD-4.1.1` and `INTERPOS/9.2.3-iimkl-2025b`).
 
-### 2. Pointing to a Custom TORBEAM Executable
+### 2. Overriding `TORBEAM` or `HCD2CORE_SOURCES` Executables
 
-By default, the workflow executes the public TORBEAM binary:
-```
-/home/ITER/schneim/public/PYTHON_ACTORS/torbeam/torbeam_m3.exe
+To test a custom build of `torbeam_m3.exe` or `hcd2core_sources_m3.exe` without editing repository configuration files, set `$TORBEAM_EXE` and/or `$HCD2CORE_EXE` in `workflows/nice_torax_torbeam_modern/env.sh` (or in your environment before submitting):
+
+```bash
+export TORBEAM_EXE="/path/to/your/torbeam_m3.exe"
+export HCD2CORE_EXE="/path/to/your/hcd2core_sources_m3.exe"
 ```
 
-If you have built your own `torbeam_m3.exe` (or want to test an updated version), you can point the workflow to it using either of the following methods:
-
-- **Method A: Set `TORBEAM_EXE` in `env.sh` (Recommended)**
-  Edit `workflows/nice_torax_torbeam_modern/env.sh`:
-  ```bash
-  export TORBEAM_EXE="/path/to/your/torbeam_m3.exe"
-  ```
-  `bin/pds-run-case.sbatch` automatically sources `env.sh` before starting MUSCLE3, so the custom binary will be used without altering repository configuration files.
-
-- **Method B: Edit `workflows/lib/local_programs.ymmsl`**
-  Modify the `torbeam` entry in [workflows/lib/local_programs.ymmsl](file:///home/ITER/belloum/git/pds_09_2026/workflows/lib/local_programs.ymmsl):
-  ```yaml
-  torbeam:
-    script: |
-      ...
-      TORBEAM_EXE="${TORBEAM_EXE:-/path/to/your/torbeam_m3.exe}"
-  ```
+`bin/pds-run-case.sbatch` sources `env.sh` before starting MUSCLE3, and [workflows/lib/local_programs.ymmsl](../lib/local_programs.ymmsl) honours any non-empty `$TORBEAM_EXE` / `$HCD2CORE_EXE` override. If your custom `torbeam_m3.exe` dynamically links against a custom `libtorbeamIMAS.so`, place it in `workflows/nice_torax_torbeam_modern/lib/`.
 
 ---
 
